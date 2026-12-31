@@ -31,37 +31,28 @@ jobs:
         run: |
           unzip -q JarvisAndroid_Project.zip -d extracted
 
-     
-      - name: Fix accessibility description resource
+      - name: Fix accessibility description
         run: |
           RES_DIR="extracted/JarvisAndroid/app/src/main/res"
           mkdir -p "$RES_DIR/values"
-          STRINGS_FILE="$RES_DIR/values/strings.xml"
-
-          if [ -f "$STRINGS_FILE" ]; then
-            if ! grep -q 'name="accessibility_service_description"' "$STRINGS_FILE"; then
-              sed -i 's#</resources>#    <string name="accessibility_service_description">JARVIS uses accessibility only for user-approved screen assistance.</string>\n</resources>#' "$STRINGS_FILE"
-            fi
-          else
-            cat > "$STRINGS_FILE" <<'EOF'
+          cat > "$RES_DIR/values/strings.xml" <<'EOF'
           <resources>
-              <string name="accessibility_service_description">JARVIS uses accessibility only for user-approved screen assistance.</string>
+            <string name="accessibility_service_description">JARVIS user-approved screen assistance</string>
           </resources>
           EOF
-          fi
-
           sed -i 's#android:description="[^"]*"#android:description="@string/accessibility_service_description"#' "$RES_DIR/xml/accessibility_config.xml"
 
-      - name: Build APK
-        run: |
-          gradle -p extracted/JarvisAndroid --no-daemon assembleDebug
-
-           - name: Set Java and Kotlin JVM target to 17
+      - name: Set Java and Kotlin JVM target to 17
         run: |
           FILE="extracted/JarvisAndroid/app/build.gradle.kts"
           sed -i '/compileOptions {/,/}/d' "$FILE"
           sed -i '/android {/a\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }' "$FILE"
           sed -i '/android {/a\    kotlinOptions {\n        jvmTarget = "17"\n    }' "$FILE"
+
+      - name: Build APK
+        run: |
+          gradle -p extracted/JarvisAndroid --no-daemon assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

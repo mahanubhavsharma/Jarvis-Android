@@ -30,7 +30,8 @@ jobs:
       - name: Extract Jarvis project
         run: |
           unzip -q JarvisAndroid_Project.zip -d extracted
-         - name: Set OpenRouter Free Model
+         
+      - name: Set OpenRouter Free Model
         run: |
           FILE="extracted/JarvisAndroid/app/src/main/java/com/ranjeet/jarvis/MainActivity.kt"
           sed -i 's#openai/gpt-4o-mini#openrouter/free#g' "$FILE"
